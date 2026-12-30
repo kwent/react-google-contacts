@@ -1,7 +1,38 @@
+# Dependencies
 node_modules/
+
+# Build output
 dist/
+
+# OS
 .DS_Store
-*.log
-.vscode
-.idea
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# TypeScript
 *.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+
+# Coverage
+coverage/
+
+# Environment
+.env
+.env.*
+
+# Lock files (npm only)
+yarn.lock
+pnpm-lock.yaml
+
+# Misc
+.cache/
+.serena/
