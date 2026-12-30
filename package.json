@@ -4,7 +4,7 @@
   "description": "A React component and hook to import user's Google contacts via the People API",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   },
   "main": "dist/index.cjs",
   "module": "dist/index.js",
