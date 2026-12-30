@@ -125,13 +125,35 @@ Accepts the same options as the component (minus UI props). Returns `{ signIn }`
 
 ## Migration from v2
 
-- **Import changed**: `import GoogleContacts from 'react-google-contacts'` still works (default export), but named exports are now preferred.
-- **New hook**: `useGoogleContacts` for headless usage.
-- **React 18+**: Minimum peer dependency is now React 18.
-- **TypeScript**: Full type definitions included, old `index.d.ts` removed.
-- **ESM/CJS**: Dual format exports.
-- **Bug fix**: Empty contacts no longer crash ([#7](https://github.com/kwent/react-google-contacts/issues/7)).
-- **Bug fix**: Uses Google Identity Services only — no deprecated `gapi.auth2` ([#14](https://github.com/kwent/react-google-contacts/issues/14)).
+### Breaking changes
+
+- **React 18+** required — v2 supported React 16+
+- **No more `prop-types`** — use TypeScript for type safety instead
+
+### Import changes
+
+```tsx
+// v2 (still works)
+import GoogleContacts from "react-google-contacts";
+
+// v3 (preferred — enables tree-shaking)
+import { GoogleContacts } from "react-google-contacts";
+
+// v3 (new — headless hook)
+import { useGoogleContacts } from "react-google-contacts";
+```
+
+### What's new
+
+- **`useGoogleContacts` hook** — build your own UI, get the same OAuth + People API logic
+- **Full TypeScript** — types are auto-generated from source, no separate `index.d.ts`
+- **ESM + CJS** — dual format exports, works with all bundlers
+- **Zero runtime dependencies** — just React as a peer dep
+
+### Bug fixes
+
+- Empty contacts no longer crash with "Cannot convert undefined or null to object" ([#7](https://github.com/kwent/react-google-contacts/issues/7))
+- Uses Google Identity Services (GIS) exclusively — no more deprecated `gapi.auth2` initialization errors ([#14](https://github.com/kwent/react-google-contacts/issues/14))
 
 ## License
 

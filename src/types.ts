@@ -3,33 +3,6 @@ export interface GoogleContact {
   title: string;
 }
 
-export interface GoogleContactsProps {
-  clientId: string;
-  apiKey: string;
-  /** Called with fetched contacts (online mode) or authorization code response (offline mode). */
-  onSuccess: (response: GoogleContact[] | CodeResponse) => void;
-  onFailure: (error: unknown) => void;
-  onRequest?: () => void;
-  accessType?: "online" | "offline";
-  buttonText?: React.ReactNode;
-  children?: React.ReactNode;
-  className?: string;
-  disabled?: boolean;
-  disabledStyle?: React.CSSProperties;
-  hostedDomain?: string;
-  icon?: boolean;
-  loginHint?: string;
-  maxResults?: number;
-  prompt?: string;
-  redirectUri?: string;
-  render?: (props: { onClick: () => void }) => React.ReactElement;
-  style?: React.CSSProperties;
-  tag?: keyof React.JSX.IntrinsicElements;
-  theme?: "light" | "dark";
-  type?: "button" | "submit" | "reset";
-  uxMode?: "popup" | "redirect";
-}
-
 export interface TokenResponse {
   access_token: string;
   token_type: string;
@@ -58,6 +31,20 @@ export interface UseGoogleContactsOptions {
   prompt?: string;
   redirectUri?: string;
   uxMode?: "popup" | "redirect";
+}
+
+export interface GoogleContactsProps extends UseGoogleContactsOptions {
+  buttonText?: React.ReactNode;
+  children?: React.ReactNode;
+  className?: string;
+  disabled?: boolean;
+  disabledStyle?: React.CSSProperties;
+  icon?: boolean;
+  render?: (props: { onClick: () => void }) => React.ReactElement;
+  style?: React.CSSProperties;
+  tag?: keyof React.JSX.IntrinsicElements;
+  theme?: "light" | "dark";
+  type?: "button" | "submit" | "reset";
 }
 
 declare global {

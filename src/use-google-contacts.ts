@@ -13,6 +13,27 @@ const GAPI_SCRIPT_ID = "google-contacts-api";
 const GSI_SCRIPT_ID = "google-contacts-gsi";
 const MAX_PAGE_SIZE = 1000;
 
+function parseContacts(
+  connections: Array<Record<string, unknown>>,
+): GoogleContact[] {
+  const results: GoogleContact[] = [];
+  for (const entry of connections) {
+    const emails = entry.emailAddresses as
+      | Array<{ value: string }>
+      | undefined;
+    if (emails && emails.length > 0) {
+      const names = entry.names as
+        | Array<{ displayName: string }>
+        | undefined;
+      results.push({
+        email: emails[0].value,
+        title: names?.[0]?.displayName ?? emails[0].value,
+      });
+    }
+  }
+  return results;
+}
+
 function loadScript(id: string, src: string): Promise<void> {
   return new Promise((resolve, reject) => {
     if (document.getElementById(id)) {
@@ -46,36 +67,12 @@ export function useGoogleContacts({
   const clientRef = useRef<TokenClient | CodeClient | null>(null);
   const allDataRef = useRef<GoogleContact[]>([]);
 
-  const parseContacts = useCallback(
-    (connections: Array<Record<string, unknown>>) => {
-      const results: GoogleContact[] = [];
-      for (const entry of connections) {
-        const emails = entry.emailAddresses as
-          | Array<{ value: string }>
-          | undefined;
-        if (emails && emails.length > 0) {
-          const names = entry.names as
-            | Array<{ displayName: string }>
-            | undefined;
-          results.push({
-            email: emails[0].value,
-            title: names?.[0]?.displayName ?? emails[0].value,
-          });
-        }
-      }
-      return results;
-    },
-    [],
-  );
-
   const fetchContacts = useCallback(
     async (tokenResponse: TokenResponse, pageToken?: string) => {
       try {
-        const pageSize =
-          maxResults > MAX_PAGE_SIZE ? MAX_PAGE_SIZE : maxResults;
         const params: Record<string, unknown> = {
           personFields: "names,emailAddresses",
-          pageSize,
+          pageSize: Math.min(maxResults, MAX_PAGE_SIZE),
         };
         if (pageToken) params.pageToken = pageToken;
 
@@ -88,11 +85,7 @@ export function useGoogleContacts({
           connections?: Array<Record<string, unknown>>;
           nextPageToken?: string;
         };
-        const connections = parsed.connections ?? [];
-        allDataRef.current = [
-          ...allDataRef.current,
-          ...parseContacts(connections),
-        ];
+        allDataRef.current.push(...parseContacts(parsed.connections ?? []));
 
         if (parsed.nextPageToken && maxResults > allDataRef.current.length) {
           await fetchContacts(tokenResponse, parsed.nextPageToken);
@@ -103,7 +96,7 @@ export function useGoogleContacts({
         onFailure(error);
       }
     },
-    [maxResults, onSuccess, onFailure, parseContacts],
+    [maxResults, onSuccess, onFailure],
   );
 
   useEffect(() => {
@@ -179,22 +172,21 @@ export function useGoogleContacts({
       const client = clientRef.current;
       if (!client) return;
 
+      const hasToken = window.gapi.client.getToken() !== null;
+      const effectivePrompt = hasToken ? "" : prompt;
+
       if (accessType === "online") {
         const tokenClient = client as TokenClient;
         tokenClient.callback = (resp: TokenResponse) => {
           fetchContacts(resp);
         };
-
-        const hasToken = window.gapi.client.getToken() !== null;
-        tokenClient.requestAccessToken({ prompt: hasToken ? "" : prompt });
+        tokenClient.requestAccessToken({ prompt: effectivePrompt });
       } else {
         const codeClient = client as CodeClient;
         codeClient.callback = (resp: CodeResponse) => {
           onSuccess(resp);
         };
-
-        const hasToken = window.gapi.client.getToken() !== null;
-        codeClient.requestCode({ prompt: hasToken ? "" : prompt });
+        codeClient.requestCode({ prompt: effectivePrompt });
       }
     },
     [accessType, fetchContacts, onRequest, onSuccess, prompt],

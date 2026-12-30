@@ -6,47 +6,23 @@ import { useGoogleContacts } from "./use-google-contacts";
 const DEFAULT_DISABLED_STYLE: React.CSSProperties = { opacity: 0.6 };
 
 export function GoogleContacts({
-  clientId,
-  apiKey,
-  onSuccess,
-  onFailure,
-  onRequest,
-  accessType = "online",
   buttonText = "Import from Gmail",
   children,
   className,
   disabled = false,
   disabledStyle = DEFAULT_DISABLED_STYLE,
-  hostedDomain,
   icon = true,
-  loginHint,
-  maxResults = 999,
-  prompt = "consent",
-  redirectUri,
   render,
   style,
   tag: Tag = "button",
   theme = "light",
   type = "button",
-  uxMode = "popup",
+  ...hookOptions
 }: GoogleContactsProps) {
   const [hovered, setHovered] = useState(false);
   const [active, setActive] = useState(false);
 
-  const { signIn } = useGoogleContacts({
-    clientId,
-    apiKey,
-    onSuccess,
-    onFailure,
-    onRequest,
-    accessType,
-    hostedDomain,
-    loginHint,
-    maxResults,
-    prompt,
-    redirectUri,
-    uxMode,
-  });
+  const { signIn } = useGoogleContacts(hookOptions);
 
   if (render) {
     return render({ onClick: signIn });
@@ -113,13 +89,12 @@ export function GoogleContacts({
     </>
   );
 
-  if (Tag === "button") {
-    return (
-      <button {...sharedProps} type={type} disabled={disabled}>
-        {content}
-      </button>
-    );
-  }
-
-  return React.createElement(Tag, sharedProps, content);
+  return React.createElement(
+    Tag,
+    {
+      ...sharedProps,
+      ...(Tag === "button" ? { type, disabled } : {}),
+    },
+    content,
+  );
 }
