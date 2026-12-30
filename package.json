@@ -1,6 +1,6 @@
 {
   "name": "react-google-contacts",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "A React component and hook to import user's Google contacts via the People API",
   "type": "module",
   "engines": {

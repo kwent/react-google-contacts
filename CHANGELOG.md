@@ -13,6 +13,21 @@
 - Fixed deprecated `gapi.auth2` initialization error (#14)
 - Separated UI from logic for custom button use cases
 
+## [3.1.0](https://github.com/kwent/react-google-contacts/compare/react-google-contacts-v3.0.0...react-google-contacts-v3.1.0) (2026-12-30)
+
+
+### Features
+
+* CI matrix Node 24/26 only, engines &gt;=24 ([5afb7a2](https://github.com/kwent/react-google-contacts/commit/5afb7a28ba0e6186545af97a78a1ecad86a291dd))
+* split publish workflow to trigger on GitHub release ([9834ba8](https://github.com/kwent/react-google-contacts/commit/9834ba848765fcac7b5340a7287a9aa97cdc50fd))
+* update CI matrix to Node 20/22/24, drop EOL Node 18 ([b5e0459](https://github.com/kwent/react-google-contacts/commit/b5e0459257814fd5b2379ab88beb086c45e93030))
+
+
+### Bug Fixes
+
+* add NPM_TOKEN to publish workflow for initial OIDC validation ([b0051c5](https://github.com/kwent/react-google-contacts/commit/b0051c5d93715d2d5f0e2b4fd3e472a341d2a63c))
+* remove NPM_TOKEN, use pure OIDC for npm auth ([8fbd1b7](https://github.com/kwent/react-google-contacts/commit/8fbd1b7a34fbf0d6265e605a9a8d02754751d72c))
+
 ## 2.0.0
 
 - Contact API deprecation solved and People API implementation added
