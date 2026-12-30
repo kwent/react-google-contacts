@@ -1,164 +1,160 @@
-# React Google Contacts
+# react-google-contacts
 
-> A Google Button to import user's gmail contacts
+> A React component and hook to import user's Google contacts via the People API.
 
-<img src="https://github.com/kwent/react-google-contacts/raw/master/doc/screenshot.png?raw=true" alt="React Google Contacts" style="max-width:100%;" height="200px">
+<img src="https://github.com/kwent/react-google-contacts/raw/master/doc/screenshot.png?raw=true" alt="React Google Contacts" height="200px">
+
+## Features
+
+- Google Identity Services (GIS) — no deprecated libraries
+- Google People API for fetching contacts
+- TypeScript with full type exports
+- `useGoogleContacts` hook for headless usage
+- `<GoogleContacts />` component with built-in Google-styled button
+- ESM and CJS dual exports
+- React 18 & 19 support
 
 ## Install
-```
+
+```bash
 npm install react-google-contacts
 ```
 
-## How to use
-```js
-import React from 'react';
-import ReactDOM from 'react-dom';
-import GoogleContacts from 'react-google-contacts';
+## Prerequisites
 
-const responseCallback = (response) => {
-  console.log(response);
-}
+1. Create a project in [Google Cloud Console](https://console.cloud.google.com/)
+2. Enable the **People API**
+3. Create **OAuth 2.0 Client ID** credentials (Web application)
+4. Create an **API Key** and restrict it to the People API
+5. Add your domain to **Authorized JavaScript origins**
 
-ReactDOM.render(
-  <GoogleContacts
-    clientId="YOUR_CLIENT_ID"
-    apiKey="YOUR_API_KEY"
-    buttonText="Import"
-    onSuccess={responseCallback}
-    onFailure={responseCallback}
-  />,
-  document.getElementById('googleButton')
-);
-```
+## Usage
 
-## Google button without styling or custom button
-```js
-ReactDOM.render(
-  <GoogleContacts
-    clientId="YOUR_CLIENT_ID"
-    apiKey="YOUR_API_KEY"
-    render={renderProps => (
-      <button onClick={renderProps.onClick}>This is my custom Google button</button>
-    )}
-    buttonText="Import"
-    onSuccess={responseCallback}
-    onFailure={responseCallback}
-  />,
-  document.getElementById('googleButton')
-);
-```
+### Component
 
-## onSuccess callback
+```tsx
+import { GoogleContacts } from "react-google-contacts";
 
-Callback will return an array of objects (contacts).
-
-If you use the hostedDomain param, make sure to validate the id_token (a JSON web token) returned by Google on your backend server:
- 1. In the `responseGoogle(response) {...}` callback function, you should get back a standard JWT located at `response.hg.id_token`
- 2. Send this token to your server (preferably as an `Authorization` header)
- 3. Have your server decode the id_token by using a common JWT library such as [jwt-simple](https://github.com/hokaccha/node-jwt-simple) or by sending a GET request to `https://www.googleapis.com/oauth2/v3/tokeninfo?id_token=YOUR_TOKEN_HERE`
- 4. The returned decoded token should have an `hd` key equal to the hosted domain you'd like to restrict to.
-
-
-## Parameters
-
-|    params    |   value  |             default value            |   description    |
-|:------------:|:--------:|:------------------------------------:|:----------------:|
-|    clientId  |  string  |               REQUIRED               |                  |
-|    apiKey    |  string  |               REQUIRED               |                  |
-|  maxResults  |  number  |                  999                 |   By passing a number here you can restrict how many results you want to return   |
-| hostedDomain |  string  |                   -                  | URL of the Javascript file normally hosted by Google |
-|  accessType  |  string  |                 online               | Can be either 'online' or 'offline'. |
-|   onFailure  | function |               REQUIRED               |                  |
-|   onSuccess  | function |               REQUIRED               |                  |
-|   onRequest  | function |                () => {}              |                  |
-|   buttonText |  string  |             Import from Gmail        |                  |
-|   className  |  string  |                   -                  |                  |
-| disabledStyle|  object  |                   -                  |                  |
-|   loginHint  |  string  |                   -                  |                  |
-|    prompt    |  string  |               consent                |                  |
-|     tag      |  string  |                button                |  sets element tag (div, a, span, etc     |
-|     type     |  string  |               button                 |sets button type (submit || button)     |
-|  disabled    | boolean  |               false                  |                  |
-|   uxMode     |  string  |               popup                  | The UX mode to use for the sign-in flow. Valid values are popup and redirect. |
-|    theme     | string   |               light                  | If set to `dark` the button will follow the Google brand guidelines for dark. Otherwise it will default to light (https://developers.google.com/identity/branding-guidelines) |
-|    icon      | boolean  |               true                   | Show (`true`) or hide (`false`) the Google Icon |
-| redirectUri  |  string  |                 -                    | If using uxMode='redirect', this parameter allows you to override the default redirect_uri that will
-|   render     | function |                 -                    | Render prop to use a custom element, use renderProps.onClick |
-
-## onSuccess callback ( w/ offline false)
-
-  onSuccess callback returns an array of objects (contacts).
-
-| property name |  value   |             definition               |
-|:-------------:|:--------:|:------------------------------------:|
-|   title       |  string  |        First Name and Last Name      |
-|   email       |  string  |                Email                 |
-
-## onSuccess callback ( w/ offline true)
-
-| property name |  value   |             definition               |
-|:-------------:|:--------:|:------------------------------------:|
-|    code       |  object  |           offline token              |
-
-You can also pass child components such as icons into the button component.
-```js
-  <GoogleContacts
-    clientId="YOUR_CLIENT_ID"
-    apiKey="YOUR_API_KEY"
-    onSuccess={responseCallback}
-    onFailure={responseCallback}
-  >
-    <FontAwesome
-      name='google'
+function App() {
+  return (
+    <GoogleContacts
+      clientId="YOUR_CLIENT_ID"
+      apiKey="YOUR_API_KEY"
+      onSuccess={(contacts) => console.log(contacts)}
+      onFailure={(error) => console.error(error)}
     />
-    <span> Import from Gmail</span>
-  </GoogleContacts>
-
+  );
+}
 ```
 
+### Hook (headless)
 
-## onFailure callback
+```tsx
+import { useGoogleContacts } from "react-google-contacts";
 
-onFailure callback is called when either initialization or a signin attempt fails.
+function App() {
+  const { signIn } = useGoogleContacts({
+    clientId: "YOUR_CLIENT_ID",
+    apiKey: "YOUR_API_KEY",
+    onSuccess: (contacts) => console.log(contacts),
+    onFailure: (error) => console.error(error),
+  });
 
-| property name |  value   |             definition               |
-|:-------------:|:--------:|:------------------------------------:|
-|   error       |  string  |           Error code                 |
-|   details     |  string  |      Detailed error description      |
-
-
-
-Common error codes include:
-
-| error code | description |
-|:----------:|:-----------:|
-| `idpiframe_initialization_failed` | initialization of the Google Auth API failed (this will occur if a client doesn't have [third party cookies enabled](https://github.com/google/google-api-javascript-client/issues/260)) |
-| `popup_closed_by_user` | The user closed the popup before finishing the sign in flow.|
-| `access_denied` | The user denied the permission to the scopes required |
-| `immediate_failed` | No user could be automatically selected without prompting the consent flow. |
-
-More details can be found in the official Google docs:
- * [GoogleAuth.then(onInit, onError)](https://developers.google.com/identity/sign-in/web/reference#googleauththenoninit-onerror)
- * [GoogleAuth.signIn(options)](https://developers.google.com/identity/sign-in/web/reference#googleauthsigninoptions)
- * [GoogleAuth.grantOfflineAccess(options)](https://developers.google.com/identity/sign-in/web/reference#googleauthgrantofflineaccessoptions)
-
-## Dev Server
-```
-npm run start
-```
-Default dev server runs at localost:8080 in browser.
-You can set IP and PORT in webpack.config.dev.js
-
-## Run Tests
-```
-npm run test:watch
+  return <button onClick={signIn}>Import Contacts</button>;
+}
 ```
 
-## Production Bundle
-```
-npm run bundle
+### Custom button via render prop
+
+```tsx
+<GoogleContacts
+  clientId="YOUR_CLIENT_ID"
+  apiKey="YOUR_API_KEY"
+  onSuccess={(contacts) => console.log(contacts)}
+  onFailure={(error) => console.error(error)}
+  render={({ onClick }) => (
+    <button onClick={onClick}>My Custom Button</button>
+  )}
+/>
 ```
 
-## Credits
+## `onSuccess` callback
 
-Based on the amazing work of @anthonyjgrove: https://github.com/anthonyjgrove/react-google-login
+Returns an array of contacts:
+
+```ts
+interface GoogleContact {
+  email: string;
+  title: string; // display name or email as fallback
+}
+```
+
+## Props
+
+### `<GoogleContacts />` component
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `clientId` | `string` | **required** | Google OAuth 2.0 Client ID |
+| `apiKey` | `string` | **required** | Google API Key |
+| `onSuccess` | `(contacts: GoogleContact[]) => void` | **required** | Called with fetched contacts |
+| `onFailure` | `(error: unknown) => void` | **required** | Called on error |
+| `onRequest` | `() => void` | - | Called when sign-in starts |
+| `accessType` | `"online" \| "offline"` | `"online"` | OAuth access type |
+| `buttonText` | `ReactNode` | `"Import from Gmail"` | Button label |
+| `children` | `ReactNode` | - | Overrides `buttonText` |
+| `className` | `string` | - | CSS class |
+| `disabled` | `boolean` | `false` | Disable the button |
+| `disabledStyle` | `CSSProperties` | `{ opacity: 0.6 }` | Styles when disabled |
+| `hostedDomain` | `string` | - | G Suite hosted domain |
+| `icon` | `boolean` | `true` | Show Google icon |
+| `loginHint` | `string` | - | Pre-fill email |
+| `maxResults` | `number` | `999` | Max contacts to fetch |
+| `prompt` | `string` | `"consent"` | OAuth prompt type |
+| `redirectUri` | `string` | - | For offline access type |
+| `render` | `(props) => ReactElement` | - | Custom render function |
+| `style` | `CSSProperties` | - | Custom inline styles |
+| `tag` | `string` | `"button"` | HTML element tag |
+| `theme` | `"light" \| "dark"` | `"light"` | Button theme |
+| `type` | `string` | `"button"` | Button type attribute |
+| `uxMode` | `"popup" \| "redirect"` | `"popup"` | OAuth UX mode |
+
+### `useGoogleContacts` hook
+
+Accepts the same options as the component (minus UI props). Returns `{ signIn }`.
+
+## Migration from v2
+
+### Breaking changes
+
+- **React 18+** required — v2 supported React 16+
+- **No more `prop-types`** — use TypeScript for type safety instead
+
+### Import changes
+
+```tsx
+// v2 (still works)
+import GoogleContacts from "react-google-contacts";
+
+// v3 (preferred — enables tree-shaking)
+import { GoogleContacts } from "react-google-contacts";
+
+// v3 (new — headless hook)
+import { useGoogleContacts } from "react-google-contacts";
+```
+
+### What's new
+
+- **`useGoogleContacts` hook** — build your own UI, get the same OAuth + People API logic
+- **Full TypeScript** — types are auto-generated from source, no separate `index.d.ts`
+- **ESM + CJS** — dual format exports, works with all bundlers
+- **Zero runtime dependencies** — just React as a peer dep
+
+### Bug fixes
+
+- Empty contacts no longer crash with "Cannot convert undefined or null to object" ([#7](https://github.com/kwent/react-google-contacts/issues/7))
+- Uses Google Identity Services (GIS) exclusively — no more deprecated `gapi.auth2` initialization errors ([#14](https://github.com/kwent/react-google-contacts/issues/14))
+
+## License
+
+MIT
