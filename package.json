@@ -1,23 +1,39 @@
 {
   "name": "react-google-contacts",
-  "version": "2.0.0",
-  "description": "A Google Button to import user's gmail contacts",
-  "main": "dist/google-contacts.js",
-  "scripts": {
-    "start": "webpack serve --config webpack/webpack.config.dev.js",
-    "dev": "npm run start",
-    "bundle": "webpack --config webpack/webpack.config.prod.js; git add ./dist/google-contacts.js",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "lint": "eslint ./src",
-    "lint:fix": "eslint ./src --fix",
-    "clean": "rm -rf node_modules dist; rm yarn.lock"
+  "version": "3.0.0",
+  "description": "A React component and hook to import user's Google contacts via the People API",
+  "type": "module",
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
   },
-  "pre-commit": [
-    "test",
-    "lint",
-    "bundle"
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE.txt",
+    "CHANGELOG.md"
   ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "lint": "oxlint ./src",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run build"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kwent/react-google-contacts.git"
@@ -27,8 +43,12 @@
     "reactjs",
     "react-component",
     "google-contacts",
-    "google-oAuth2",
-    "google-oAuth"
+    "google-people-api",
+    "google-oauth2",
+    "contacts-import",
+    "gmail-contacts",
+    "hooks",
+    "typescript"
   ],
   "author": {
     "name": "Quentin Rousseau",
@@ -39,45 +59,21 @@
     "url": "https://github.com/kwent/react-google-contacts/issues"
   },
   "homepage": "https://github.com/kwent/react-google-contacts",
-  "dependencies": {
-    "@types/react": "*",
-    "prop-types": "^15.6.0"
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
   },
   "devDependencies": {
-    "@babel/core": "7.12.10",
-    "@babel/plugin-proposal-object-rest-spread": "7.12.1",
-    "@babel/plugin-transform-runtime": "7.12.10",
-    "@babel/preset-env": "7.12.11",
-    "@babel/preset-react": "7.12.10",
-    "autoprefixer": "10.2.3",
-    "babel-core": "7.0.0-bridge.0",
-    "babel-jest": "26.6.3",
-    "babel-loader": "8.2.2",
-    "babel-plugin-transform-react-constant-elements": "6.23.0",
-    "babel-plugin-transform-react-inline-elements": "6.22.0",
-    "babel-plugin-transform-react-remove-prop-types": "0.4.24",
-    "enzyme": "3.11.0",
-    "enzyme-adapter-react-16": "1.15.6",
-    "eslint-config-ag": "3.1.0",
-    "jest": "26.6.3",
-    "pre-commit": "^1.2.2",
-    "react": "^17.0.1",
-    "react-dom": "^17.0.1",
-    "react-hot-loader": "4.13.0",
-    "react-test-renderer": "17.0.1",
-    "webpack": "5.17.0",
-    "webpack-cli": "4.10.0",
-    "webpack-dev-server": "3.11.2"
-  },
-  "peerDependencies": {
-    "react": "^16.0.0",
-    "react-dom": "^16.0.0"
-  },
-  "types": "./index.d.ts",
-  "babel": {
-    "presets": [
-      "@babel/preset-env",
-      "@babel/preset-react"
-    ]
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "jsdom": "^25.0.1",
+    "oxlint": "^0.16.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
   }
 }
