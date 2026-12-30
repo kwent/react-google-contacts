@@ -8,13 +8,21 @@ export interface TokenResponse {
   token_type: string;
   expires_in: number;
   scope: string;
+  hd?: string;
+  prompt?: string;
+  state?: string;
   error?: string;
+  error_description?: string;
+  error_uri?: string;
 }
 
 export interface CodeResponse {
   code: string;
   scope: string;
+  state?: string;
   error?: string;
+  error_description?: string;
+  error_uri?: string;
 }
 
 export interface UseGoogleContactsOptions {
@@ -66,20 +74,26 @@ declare global {
           initTokenClient: (config: {
             client_id: string;
             scope: string;
-            hosted_domain?: string;
-            hint?: string;
             callback?: (response: TokenResponse) => void;
             error_callback?: (error: unknown) => void;
+            hd?: string;
+            login_hint?: string;
+            prompt?: string;
+            state?: string;
+            include_granted_scopes?: boolean;
           }) => TokenClient;
           initCodeClient: (config: {
             client_id: string;
             scope: string;
-            hosted_domain?: string;
-            hint?: string;
-            redirect_uri?: string;
-            ux_mode?: string;
             callback?: (response: CodeResponse) => void;
             error_callback?: (error: unknown) => void;
+            hd?: string;
+            login_hint?: string;
+            redirect_uri?: string;
+            ux_mode?: string;
+            state?: string;
+            select_account?: boolean;
+            include_granted_scopes?: boolean;
           }) => CodeClient;
         };
       };

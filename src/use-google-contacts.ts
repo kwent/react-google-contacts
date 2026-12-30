@@ -127,15 +127,15 @@ export function useGoogleContacts({
           clientRef.current = window.google.accounts.oauth2.initTokenClient({
             client_id: clientId,
             scope: SCOPE,
-            hosted_domain: hostedDomain,
-            hint: loginHint,
+            hd: hostedDomain,
+            login_hint: loginHint,
           });
         } else {
           clientRef.current = window.google.accounts.oauth2.initCodeClient({
             client_id: clientId,
             scope: SCOPE,
-            hosted_domain: hostedDomain,
-            hint: loginHint,
+            hd: hostedDomain,
+            login_hint: loginHint,
             redirect_uri: redirectUri,
             ux_mode: uxMode,
           });
@@ -172,21 +172,19 @@ export function useGoogleContacts({
       const client = clientRef.current;
       if (!client) return;
 
-      const hasToken = window.gapi.client.getToken() !== null;
-      const effectivePrompt = hasToken ? "" : prompt;
-
       if (accessType === "online") {
         const tokenClient = client as TokenClient;
         tokenClient.callback = (resp: TokenResponse) => {
           fetchContacts(resp);
         };
-        tokenClient.requestAccessToken({ prompt: effectivePrompt });
+        const hasToken = window.gapi.client.getToken() !== null;
+        tokenClient.requestAccessToken({ prompt: hasToken ? "" : prompt });
       } else {
         const codeClient = client as CodeClient;
         codeClient.callback = (resp: CodeResponse) => {
           onSuccess(resp);
         };
-        codeClient.requestCode({ prompt: effectivePrompt });
+        codeClient.requestCode();
       }
     },
     [accessType, fetchContacts, onRequest, onSuccess, prompt],
