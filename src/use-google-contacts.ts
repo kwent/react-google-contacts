@@ -36,15 +36,24 @@ function parseContacts(
 
 function loadScript(id: string, src: string): Promise<void> {
   return new Promise((resolve, reject) => {
-    if (document.getElementById(id)) {
-      resolve();
+    const existing = document.getElementById(id) as HTMLScriptElement | null;
+    if (existing) {
+      if (existing.dataset.loaded === "true") {
+        resolve();
+      } else {
+        existing.addEventListener("load", () => resolve(), { once: true });
+        existing.addEventListener("error", () => reject(new Error(`Failed to load script: ${src}`)), { once: true });
+      }
       return;
     }
     const script = document.createElement("script");
     script.id = id;
     script.src = src;
     script.async = true;
-    script.onload = () => resolve();
+    script.onload = () => {
+      script.dataset.loaded = "true";
+      resolve();
+    };
     script.onerror = () => reject(new Error(`Failed to load script: ${src}`));
     document.head.appendChild(script);
   });
@@ -175,6 +184,10 @@ export function useGoogleContacts({
       if (accessType === "online") {
         const tokenClient = client as TokenClient;
         tokenClient.callback = (resp: TokenResponse) => {
+          if (resp.error) {
+            onFailure(resp);
+            return;
+          }
           fetchContacts(resp);
         };
         const hasToken = window.gapi.client.getToken() !== null;
@@ -182,6 +195,10 @@ export function useGoogleContacts({
       } else {
         const codeClient = client as CodeClient;
         codeClient.callback = (resp: CodeResponse) => {
+          if (resp.error) {
+            onFailure(resp);
+            return;
+          }
           onSuccess(resp);
         };
         codeClient.requestCode();
