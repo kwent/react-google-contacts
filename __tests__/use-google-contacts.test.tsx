@@ -50,9 +50,9 @@ function setupGoogleMocks() {
   };
 
   // Make script elements auto-fire onload so loadScript resolves
-  const origCreateElement = document.createElement.bind(document);
-  vi.spyOn(document, "createElement").mockImplementation((tag: string, options?: ElementCreationOptions) => {
-    const el = origCreateElement(tag, options);
+  const nativeCreate = Document.prototype.createElement;
+  vi.spyOn(document, "createElement").mockImplementation(function (this: Document, tag: string, options?: ElementCreationOptions) {
+    const el = nativeCreate.call(this, tag, options);
     if (tag === "script") {
       setTimeout(() => {
         (el as HTMLScriptElement).onload?.(new Event("load"));
