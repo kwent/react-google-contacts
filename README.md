@@ -1,5 +1,10 @@
 # react-google-contacts
 
+[![npm version](https://img.shields.io/npm/v/react-google-contacts.svg)](https://www.npmjs.com/package/react-google-contacts)
+[![CI](https://github.com/kwent/react-google-contacts/actions/workflows/ci.yml/badge.svg)](https://github.com/kwent/react-google-contacts/actions/workflows/ci.yml)
+[![npm bundle size](https://img.shields.io/bundlephobia/minzip/react-google-contacts)](https://bundlephobia.com/package/react-google-contacts)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
 > A React component and hook to import user's Google contacts via the People API.
 
 <img src="https://github.com/kwent/react-google-contacts/raw/master/doc/screenshot.png?raw=true" alt="React Google Contacts" height="200px">
