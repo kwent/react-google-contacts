@@ -13,6 +13,14 @@
 - Fixed deprecated `gapi.auth2` initialization error (#14)
 - Separated UI from logic for custom button use cases
 
+## [3.1.1](https://github.com/kwent/react-google-contacts/compare/react-google-contacts-v3.1.0...react-google-contacts-v3.1.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* move npm publish into release-please workflow ([cdd1472](https://github.com/kwent/react-google-contacts/commit/cdd1472efdfe175f9cebbf0cb564e85fb949a07f))
+* remove NPM_TOKEN from publish, use OIDC only (trusted publisher now validated) ([64ac846](https://github.com/kwent/react-google-contacts/commit/64ac846d6ff775c1b675161df0676835b4060a3b))
+
 ## [3.1.0](https://github.com/kwent/react-google-contacts/compare/react-google-contacts-v3.0.0...react-google-contacts-v3.1.0) (2026-12-30)
 
 
