@@ -7,7 +7,7 @@
 
 > A React component and hook to import user's Google contacts via the People API.
 
-<img src="https://github.com/kwent/react-google-contacts/raw/master/doc/screenshot.png?raw=true" alt="React Google Contacts" height="200px">
+<img src="https://github.com/kwent/react-google-contacts/raw/master/doc/buttons.svg" alt="React Google Contacts" height="200">
 
 ## Features
 
